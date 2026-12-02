@@ -3978,6 +3978,11 @@ function modeStartFloor(m){
   modeSyncUI();
   tvFit(MODE.minS);tvClamp();
   mdTickUI();
+  try{
+    const fi=document.getElementById('floor-info');
+    if(fi) fi.textContent+=(m==='srpg'?' [SRPG 턴제]':' [타워 디펜스]');
+    showToast(m==='srpg'?'⚔ SRPG 턴제 모드 · 아군을 탭해 이동/공격':'🛡 타워 디펜스 · 포탑을 골라 빈 칸에 건설');
+  }catch(e){}
 }
 function modeUpdate(){
   if(TV.lw!==W||TV.lh!==H){TV.lw=W;TV.lh=H;tvFit(MODE.minS);tvClamp();}
