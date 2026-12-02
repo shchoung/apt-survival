@@ -148,6 +148,9 @@ canvas{display:block;width:100%;height:100%}
 #tatk:active{background:#2a5070}
 #ctrl-tog{position:absolute;top:5px;right:112px;font-family:var(--tf);font-size:9px;padding:2px 6px;border-radius:3px;background:var(--c2);border:1px solid var(--c3);color:#5a7a94;cursor:pointer;z-index:20}
 #ctrl-tog:hover{color:var(--ct);border-color:var(--ct)}
+#fs-tog{position:absolute;top:5px;right:152px;font-family:var(--tf);font-size:9px;padding:2px 6px;border-radius:3px;background:var(--c2);border:1px solid var(--c3);color:#5a7a94;cursor:pointer;z-index:20;display:none}
+#fs-tog:hover{color:var(--ct);border-color:var(--ct)}
+@media (orientation:landscape){#fs-tog{display:block}}
 
 /* SCREENS */
 .scr{position:absolute;inset:0;background:#07090df2;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;padding:16px;overflow-y:auto}
@@ -1168,6 +1171,7 @@ canvas{display:block;width:100%;height:100%}
   <div id="party-panel"></div>
   <div id="lvup-popup"><div class="lvup-t">LEVEL UP!</div><div class="lvup-s" id="lvup-s"></div></div>
   <button id="ctrl-tog" onclick="cycleCtrl()">⌨ KB</button>
+  <button id="fs-tog" onclick="toggleFullscreen()" title="전체화면">⛶ 전체화면</button>
   <div id="joy-wrap"><div id="joy-base"></div><div id="joy-knob"></div></div>
   <div id="dpad">
     <div class="dpbtn" id="dp-u">▲</div><div class="dpbtn" id="dp-l">◀</div>
@@ -6022,6 +6026,26 @@ function initCtrlMode(){
     document.getElementById('tatk').style.display='flex';
   }
 }
+
+// ── 전체화면 토글 (가로화면에서 버튼 표시) ──
+function toggleFullscreen(){
+  const d=document,el=d.documentElement;
+  const cur=d.fullscreenElement||d.webkitFullscreenElement;
+  const req=el.requestFullscreen||el.webkitRequestFullscreen;
+  const ex=d.exitFullscreen||d.webkitExitFullscreen;
+  if(!req){showToast('이 브라우저는 전체화면을 지원하지 않습니다\n(iPhone은 공유 → 홈 화면에 추가 후 실행하세요)');return;}
+  if(cur){ex.call(d);return;}
+  Promise.resolve(req.call(el)).then(()=>{
+    try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{});}catch(e){}
+  }).catch(()=>showToast('전체화면 전환에 실패했습니다'));
+}
+function _fsSync(){
+  const on=!!(document.fullscreenElement||document.webkitFullscreenElement);
+  const b=document.getElementById('fs-tog');if(b)b.textContent=on?'⛶ 전체화면 해제':'⛶ 전체화면';
+  setTimeout(()=>{try{resize();}catch(e){}},150);
+}
+document.addEventListener('fullscreenchange',_fsSync);
+document.addEventListener('webkitfullscreenchange',_fsSync);
 function cycleCtrl(){
   ctrlMode=(ctrlMode+1)%3;
   document.getElementById('ctrl-tog').textContent=CTRL_L[ctrlMode];
